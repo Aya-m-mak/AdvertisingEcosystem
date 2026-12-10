@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>学生登录系统</title>
+    <style>
+        body {
+            background: #eef3fa;
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .card {
+            background: white;
+            padding: 40px;
+            width: 330px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px #ccd5e5;
+            text-align: center;
+        }
+        h2 { color: #2459a6; }
+        input, button {
+            box-sizing: border-box;
+            width: 100%;
+            padding: 13px;
+            margin: 10px 0;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+        }
+        button {
+            background: #2459a6;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+        .error { color: red; }
+        .success { color: green; }
+    </style>
+</head>
+<body>
+<div class="card">
+
+    <div th:if="${studentId == null}">
+        <h2>学生登录系统</h2>
+        <p>欢迎登录教学管理平台</p>
+
+        <form action="/login" method="post">
+            <input name="studentId"
+                   placeholder="请输入学号" required>
+
+            <input type="password" name="password"
+                   placeholder="请输入密码" required>
+
+            <button type="submit">登录</button>
+        </form>
+
+        <p class="error" th:text="${error}"></p>
+    </div>
+
+    <div th:if="${studentId != null}">
+        <h2 class="success">登录成功！</h2>
+        <p>欢迎您，学生 <span th:text="${studentId}"></span></p>
+
+        <form action="/logout" method="post">
+            <button type="submit">退出登录</button>
+        </form>
+    </div>
+
+</div>
+</body>
+</html>
