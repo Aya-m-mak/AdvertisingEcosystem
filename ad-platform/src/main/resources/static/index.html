@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>精准广告投放平台</title>
+
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: Arial, "Microsoft YaHei", sans-serif;
+            background: linear-gradient(135deg, #dceeff, #f7fbff);
+            color: #102c56;
+        }
+
+        header {
+            padding: 25px 6%;
+            background: linear-gradient(110deg, #102c56, #225bb4);
+            color: white;
+            font-size: 26px;
+            font-weight: bold;
+            box-shadow: 0 4px 20px #102c5620;
+        }
+
+        main {
+            max-width: 1200px;
+            margin: auto;
+            padding: 35px 24px;
+        }
+
+        h1 {
+            margin: 0 0 26px;
+            font-size: 32px;
+            color: #102c56;
+        }
+
+        h2 {
+            margin: 0 0 22px;
+            font-size: 23px;
+        }
+
+        .panel {
+            background: #ffffff;
+            border: 1px solid #d9e7fa;
+            border-radius: 20px;
+            padding: 28px;
+            margin-bottom: 24px;
+            box-shadow: 0 10px 25px #102c560b;
+        }
+
+        main > .panel:first-of-type {
+            background: linear-gradient(120deg, #102c56, #2765c4);
+            color: white;
+            border: none;
+            box-shadow: 0 12px 28px #245fbb25;
+        }
+
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 14px;
+        }
+
+        select, button {
+            padding: 13px 20px;
+            font-size: 15px;
+            font-family: inherit;
+            border-radius: 10px;
+            border: 1px solid #c7dafa;
+        }
+
+        select {
+            background: white;
+            color: #102c56;
+            cursor: pointer;
+            min-width: 200px;
+            max-width: 100%;
+        }
+
+        button, .link {
+            background: linear-gradient(135deg, #2864dc, #18459e);
+            color: white;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: box-shadow .2s, transform .2s;
+        }
+
+        button:hover, .link:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 18px #245fbb30;
+        }
+
+        button:disabled {
+            opacity: .65;
+            cursor: wait;
+            transform: none;
+        }
+
+        main > .panel:first-of-type button {
+            background: #dceeff;
+            color: #102c56;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns:
+                repeat(auto-fit, minmax(min(230px, 100%), 1fr));
+            gap: 22px;
+        }
+
+        .ad-card {
+            padding: 25px;
+            border-radius: 16px;
+            border: 1px solid #cadff9;
+            background: linear-gradient(145deg, #e3f0ff, #f5faff);
+            transition: transform .25s, box-shadow .25s;
+        }
+
+        .ad-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 25px #102c5618;
+        }
+
+        .ad-card h3 {
+            font-size: 23px;
+            color: #102c56;
+            margin: 18px 0 10px;
+        }
+
+        .category {
+            display: inline-block;
+            background: #102c56;
+            color: white;
+            padding: 7px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+        }
+
+        .ad-card p {
+            color: #49698e;
+            line-height: 1.8;
+            margin-bottom: 22px;
+        }
+
+        .link {
+            display: inline-block;
+            padding: 12px 22px;
+            border-radius: 10px;
+            text-decoration: none;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+            border: 1px solid #dce7f6;
+            border-radius: 12px;
+        }
+
+        table {
+            width: 100%;
+            min-width: 540px;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 17px 20px;
+            border-bottom: 1px solid #dce7f6;
+            text-align: left;
+        }
+
+        th {
+            background: #102c56;
+            color: white;
+            font-weight: 600;
+        }
+
+        tbody tr {
+            background: #ffffff;
+            transition: background .2s;
+        }
+
+        tbody tr:nth-child(even) {
+            background: #f0f6ff;
+        }
+
+        tbody tr:hover {
+            background: #dceeff;
+        }
+
+        tbody td:first-child {
+            color: #245fbb;
+            font-weight: bold;
+        }
+
+        #status {
+            color: #deedff;
+            font-size: 14px;
+            margin-bottom: 0;
+        }
+
+        :focus-visible {
+            outline: 3px solid #79b8ff;
+            outline-offset: 3px;
+        }
+
+        footer {
+            text-align: center;
+            color: #49698e;
+            padding: 25px 15px;
+            font-size: 14px;
+        }
+
+        @media (max-width: 600px) {
+            main { padding: 20px 14px; }
+            .panel { padding: 20px; }
+            h1 { font-size: 26px; }
+            header { font-size: 22px; }
+            .toolbar > button, .toolbar > select {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>精准广告投放平台</header>
+
+<main>
+
+    <h1>广告推荐管理</h1>
+
+    <section class="panel">
+        <h2>个性化推荐测试</h2>
+
+        <div class="toolbar">
+            <label for="userId">测试用户：</label>
+
+            <select id="userId">
+                <option value="demo-001">用户 001 — 数码电子</option>
+                <option value="demo-002">用户 002 — 运动服饰</option>
+                <option value="demo-003">用户 003 — 家居生活</option>
+            </select>
+
+            <button id="recommendButton">获取推荐广告</button>
+        </div>
+
+        <p id="status" role="status"></p>
+    </section>
+
+    <section class="panel">
+        <h2>推荐广告</h2>
+        <div class="grid" id="recommendations"></div>
+    </section>
+
+    <section class="panel">
+        <h2>广告列表</h2>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>广告编号</th>
+                    <th>广告名称</th>
+                    <th>类别</th>
+                    <th>状态</th>
+                </tr>
+                </thead>
+
+                <tbody id="adTable"></tbody>
+            </table>
+        </div>
+    </section>
+
+
+    <section class="panel">
+        <h2>广告投放统计</h2>
+
+        <p id="statsStatus" role="status"></p>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>广告编号</th>
+                    <th>广告名称</th>
+                    <th>展示次数</th>
+                    <th>点击次数</th>
+                    <th>点击率 (CTR)</th>
+                </tr>
+                </thead>
+
+                <tbody id="statsTable"></tbody>
+            </table>
+        </div>
+    </section>
+
+</main>
+
+<footer>
+    © 2026 多站点广告精准投放生态圈 · Web应用开发课程项目
+</footer>
+
+
+<script>
+    function element(tag, text, className) {
+        const el = document.createElement(tag);
+        el.textContent = text;
+
+        if (className) {
+            el.className = className;
+        }
+
+        return el;
+    }
+
+    async function fetchJson(url) {
+        const response = await fetch(url);
+
+        if (!response.ok) {
+            throw new Error("请求失败");
+        }
+
+        return response.json();
+    }
+
+    // 加载广告列表
+    async function loadAds() {
+        const table = document.getElementById("adTable");
+
+        try {
+            const ads = await fetchJson("/api/ads");
+            table.replaceChildren();
+
+            ads.forEach(ad => {
+                const row = document.createElement("tr");
+
+                row.append(
+                    element("td", ad.code),
+                    element("td", ad.title),
+                    element("td", ad.category),
+                    element("td", ad.active ? "投放中" : "已停用")
+                );
+
+                table.append(row);
+            });
+        } catch (error) {
+            const row = document.createElement("tr");
+            const cell = element("td", "广告加载失败");
+            cell.colSpan = 4;
+            row.append(cell);
+            table.replaceChildren(row);
+        }
+    }
+
+    // 保存广告事件
+    async function recordEvent(adId, userId, eventType) {
+        const response = await fetch("/api/ads/events", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            keepalive: true,
+            body: JSON.stringify({
+                adId: adId,
+                userId: userId,
+                site: "ad-platform",
+                eventType: eventType
+            })
+        });
+
+        if (!response.ok) {
+            throw new Error("事件记录失败");
+        }
+    }
+
+    // 加载广告统计
+    let statsRequest = 0;
+
+    async function loadStats() {
+        const requestId = ++statsRequest;
+        const table = document.getElementById("statsTable");
+        const status = document.getElementById("statsStatus");
+
+        try {
+            const stats = await fetchJson("/api/ads/stats");
+
+            if (requestId !== statsRequest) return;
+
+            table.replaceChildren();
+
+            stats.forEach(ad => {
+                const ctr = ad.impressions > 0
+                    ? (ad.clicks / ad.impressions * 100).toFixed(1) + "%"
+                    : "—";
+
+                const row = document.createElement("tr");
+
+                row.append(
+                    element("td", ad.code),
+                    element("td", ad.title),
+                    element("td", ad.impressions),
+                    element("td", ad.clicks),
+                    element("td", ctr)
+                );
+
+                table.append(row);
+            });
+
+            status.textContent = "";
+        } catch (error) {
+            if (requestId === statsRequest) {
+                status.textContent = "统计数据加载失败";
+            }
+        }
+    }
+
+    // 个性化广告推荐
+    let observer;
+
+    async function recommend() {
+        const userId = document.getElementById("userId").value;
+        const container = document.getElementById("recommendations");
+        const status = document.getElementById("status");
+        const button = document.getElementById("recommendButton");
+
+        if (observer) {
+            observer.disconnect();
+        }
+
+        status.textContent = "正在获取推荐广告...";
+        button.disabled = true;
+        document.getElementById("userId").disabled = true;
+        container.replaceChildren();
+
+        try {
+            const ads = await fetchJson(
+                "/api/ads/recommend?userId=" +
+                encodeURIComponent(userId) + "&limit=2"
+            );
+
+            ads.forEach(ad => {
+                const card = document.createElement("article");
+                card.className = "ad-card";
+
+                card.append(
+                    element("span", ad.category, "category"),
+                    element("h3", ad.title),
+                    element("p", ad.description)
+                );
+
+                let impressionRequest;
+
+                function ensureImpression() {
+                    if (!impressionRequest) {
+                        impressionRequest = recordEvent(
+                            ad.id, userId, "IMPRESSION"
+                        ).catch(error => {
+                            impressionRequest = null;
+                            throw error;
+                        });
+                    }
+
+                    return impressionRequest;
+                }
+
+                try {
+                    const target = new URL(ad.targetUrl);
+
+                    if (target.origin === "http://localhost:8081") {
+                        const link = element("a", "查看商品", "link");
+                        link.href = target.href;
+                        link.target = "_blank";
+                        link.rel = "noopener noreferrer";
+
+                        link.addEventListener("click", () => {
+                            ensureImpression()
+                                .then(() => recordEvent(
+                                    ad.id, userId, "CLICK"
+                                ))
+                                .then(loadStats)
+                                .catch(() => {
+                                    document.getElementById("statsStatus")
+                                        .textContent = "点击记录失败";
+                                });
+                        });
+
+                        card.append(link);
+                    }
+                } catch (error) {
+                    // 无效链接不显示
+                }
+
+                card.recordImpression = ensureImpression;
+                container.append(card);
+            });
+
+            observer = new IntersectionObserver(entries => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        observer.unobserve(entry.target);
+
+                        entry.target.recordImpression()
+                            .then(loadStats)
+                            .catch(() => {
+                                document.getElementById("statsStatus")
+                                    .textContent = "展示记录失败";
+                            });
+                    }
+                });
+            }, { threshold: 0.25 });
+
+            container.querySelectorAll(".ad-card")
+                .forEach(card => observer.observe(card));
+
+            status.textContent =
+                "成功获取 " + ads.length + " 条推荐广告";
+
+        } catch (error) {
+            status.textContent = "推荐失败，请稍后重试";
+        } finally {
+            button.disabled = false;
+            document.getElementById("userId").disabled = false;
+        }
+    }
+
+    document.getElementById("recommendButton")
+        .addEventListener("click", recommend);
+
+    document.getElementById("userId")
+        .addEventListener("change", recommend);
+
+    loadAds();
+    loadStats();
+    recommend();
+</script>
+
+</body>
+</html>

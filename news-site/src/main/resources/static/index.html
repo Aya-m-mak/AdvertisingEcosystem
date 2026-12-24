@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>知新资讯</title>
+<style>
+:root {
+  --navy:#102b50; --blue:#225caf; --blue-dark:#164788;
+  --ink:#142b48; --muted:#60738b; --line:#dce5ef;
+  --paper:#fff; --wash:#eef4fb; --sprite:url("news-covers.png");
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--wash);color:var(--ink);
+ font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;line-height:1.6}
+button,input{font:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid #76b3f6;outline-offset:3px}
+.wrap{width:min(1240px,calc(100% - 48px));margin:0 auto}
+header{background:var(--navy);color:white;border-bottom:3px solid #71a9ef}
+.masthead{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:22px 0}
+.brand{display:flex;align-items:center;gap:12px;color:white;text-decoration:none}
+.brand-mark{width:41px;height:41px;border:1px solid #97bff1;border-radius:10px;display:grid;place-items:center;background:#204a7e;color:white;font-size:23px;font-weight:800}
+.brand-name{font-size:26px;font-weight:800;letter-spacing:2px;line-height:1.2}
+.brand-sub{font-size:10px;letter-spacing:3px;color:#b8cce5;margin-top:3px}
+.today{color:#c4d5e9;font-size:13px;white-space:nowrap}
+.nav-shell{background:white;border-bottom:1px solid var(--line)}
+.nav-inner{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:10px 0}
+#categories{display:flex;gap:8px;flex-wrap:wrap}
+#categories button{border:0;background:transparent;color:#4b6280;padding:10px 15px;border-radius:7px;font-weight:600;white-space:nowrap;font-size:14px}
+#categories button:hover{background:#edf5ff;color:var(--blue)}
+#categories button[aria-pressed="true"]{background:var(--navy);color:white}
+.search{position:relative;max-width:270px;flex:1}
+.search input{width:100%;padding:10px 14px;border:1px solid var(--line);border-radius:8px;color:var(--ink);background:#f7faff;font-size:14px}
+main{padding:32px 0 52px;min-height:65vh}
+.section-heading{display:flex;justify-content:space-between;align-items:baseline;gap:15px;margin:0 0 18px}
+.section-heading h1,.section-heading h2{font-size:23px;line-height:1.3;margin:0;font-weight:800;letter-spacing:.3px}
+.section-heading h1::before,.section-heading h2::before{content:"";display:inline-block;width:4px;height:.85em;background:var(--blue);border-radius:3px;margin-right:10px}
+.section-heading p{margin:0;color:var(--muted);font-size:13px}
+#featured{display:grid;grid-template-columns:1.65fr 1fr;gap:18px;margin-bottom:38px}
+.feature{display:grid;grid-template-columns:1.12fr 1fr;min-height:338px;background:linear-gradient(135deg,#102b50,#1d4d86);color:white;border-radius:14px;overflow:hidden;box-shadow:0 10px 30px #183d7318}
+.feature-text{padding:32px 30px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center}
+.feature-text h2{font-size:clamp(24px,2.5vw,35px);line-height:1.35;letter-spacing:.2px;margin:18px 0 14px}
+.feature-text p{color:#d8e8fa;font-size:14px;margin:0 0 24px}
+.category{display:inline-flex;align-items:center;align-self:flex-start;font-size:12px;font-weight:600;line-height:1.5;color:var(--blue-dark);background:#e4effc;border-radius:4px;padding:4px 9px}
+.category.sport{background:#e2f2ed;color:#236a59}
+.category.home{background:#f4e9dc;color:#855b30}
+.feature .category{background:#d6e8ff;color:#173d70}
+.read{border:0;border-radius:6px;padding:9px 15px;background:var(--blue);color:white;font-weight:600;font-size:14px;transition:background .15s,transform .15s}
+.read:hover{background:#164482;transform:translateY(-1px)}
+.feature .read{background:#fff;color:var(--navy)}
+.feature .read:hover{background:#e3efff}
+.photo{position:relative;overflow:hidden;isolation:isolate;background:linear-gradient(140deg,#557da9,#bfd3ea)}
+.photo::before{content:"";position:absolute;left:0;top:50%;width:100%;aspect-ratio:1;transform:translateY(-50%);background-image:var(--sprite);background-size:300% 200%;background-position:var(--position,0% 0%);background-repeat:no-repeat}
+.photo[data-code="NEWS001"]{--position:0% 0%}
+.photo[data-code="NEWS002"]{--position:50% 0%}
+.photo[data-code="NEWS003"]{--position:100% 0%}
+.photo[data-code="NEWS004"]{--position:0% 100%}
+.photo[data-code="NEWS005"]{--position:50% 100%}
+.photo[data-code="NEWS006"]{--position:100% 100%}
+.feature .photo{min-height:100%;height:auto}
+.feature .photo::before{height:100%;width:auto;aspect-ratio:1;left:50%;top:0;transform:translateX(-50%)}
+.side{display:grid;grid-auto-rows:1fr;gap:14px}
+.side-card{display:grid;grid-template-columns:130px 1fr;overflow:hidden;background:white;border:1px solid var(--line);border-radius:12px;min-height:150px;transition:box-shadow .18s}
+.side-card .photo::before{width:auto;height:100%;left:50%;top:0;transform:translateX(-50%)}
+.side-body{padding:15px 16px;display:flex;flex-direction:column;align-items:flex-start;gap:7px}
+.side-body h3{font-size:17px;line-height:1.45;margin:0}
+.link-read{background:none;border:0;color:var(--blue-dark);font-size:13px;font-weight:700;padding:3px 0;margin-top:auto;text-align:left}
+.link-read:hover{text-decoration:underline}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.news-card{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 4px 12px #183d7308;transition:transform .2s,box-shadow .2s}
+.news-card:hover{transform:translateY(-4px);box-shadow:0 12px 26px #183d7316}
+.news-card .photo{aspect-ratio:1.75}
+.card-body{padding:20px;display:flex;flex-direction:column;flex:1;align-items:flex-start}
+.card-body h3{font-size:19px;line-height:1.5;margin:11px 0 9px}
+.card-body p{font-size:14px;color:var(--muted);margin:0 0 20px}
+.card-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;margin-top:auto;padding-top:13px;border-top:1px solid #e9eef4}
+.date{font-size:12px;color:#60738b;font-variant-numeric:tabular-nums}
+.empty{background:white;border:1px solid var(--line);border-radius:10px;padding:30px;color:var(--muted);grid-column:1/-1;text-align:center}
+footer{border-top:1px solid var(--line);background:white;color:var(--muted);text-align:center;padding:28px 18px;font-size:13px}
+dialog{width:min(680px,calc(100% - 32px));max-height:90vh;padding:0;border:0;color:var(--ink);border-radius:16px;overflow:auto;box-shadow:0 20px 80px #0b234b40}
+dialog::backdrop{background:#081d3ab0}
+.dialog-body{padding:30px}
+.dialog-body h2{font-size:27px;line-height:1.45;margin:14px 0}
+.dialog-body p{white-space:pre-line;line-height:1.9}
+#closeArticle{position:absolute;right:14px;top:14px;width:38px;height:38px;background:white;color:var(--navy);border:1px solid var(--line);border-radius:50%;font-size:23px;line-height:1;z-index:1}
+#dialogPhoto{aspect-ratio:2.6}
+#articleDate{color:var(--muted);font-size:13px}
+[hidden]{display:none!important}
+@media(max-width:1000px){
+ #featured{grid-template-columns:1fr}
+ .feature{min-height:310px}
+ .side{grid-template-columns:1fr 1fr;grid-auto-rows:auto}
+}
+@media(max-width:720px){
+ .wrap{width:calc(100% - 28px)}
+ .masthead{padding:16px 0}.today{display:none}
+ .brand-name{font-size:22px}
+ .nav-inner{flex-wrap:wrap;gap:8px}.search{flex-basis:100%;max-width:none}
+ #categories{gap:4px}#categories button{padding:8px 10px;font-size:13px}
+ main{padding:24px 0 36px}
+ .feature{grid-template-columns:1fr}.feature .photo{height:220px;min-height:0;grid-row:1}
+ .feature .photo::before{width:100%;height:auto;top:50%;left:0;transform:translateY(-50%)}
+ .feature-text{padding:24px}
+ .side{grid-template-columns:1fr}.side-card{min-height:135px}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .card-body{padding:15px}.card-body h3{font-size:17px}
+ .card-bottom{flex-wrap:wrap}
+}
+@media(max-width:440px){.grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* Personalized advertising */
+.ad-section{margin:0 0 36px;background:#fff;border:1px solid var(--line);border-radius:13px;padding:21px 23px;box-shadow:0 4px 14px #183d7308}
+.ad-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:15px}
+.ad-heading h2{margin:0;font-size:21px;display:flex;align-items:center;gap:10px;color:var(--navy)}
+.ad-disclosure{font-size:11px;font-weight:600;color:#63758a;border:1px solid #ccd7e3;border-radius:4px;padding:2px 6px}
+.ad-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.ad-controls select{font:inherit;background:#f3f7fc;border:1px solid var(--line);border-radius:6px;color:var(--navy);padding:8px 12px;min-width:150px}
+.ad-controls select:focus-visible,.ad-action:focus-visible{outline:3px solid #76b3f6;outline-offset:3px}
+.ad-reload{border:1px solid #cbd9eb;background:#fff;color:var(--blue-dark);padding:7px 12px;border-radius:6px;font-size:13px;font-weight:600}
+.ad-reload:hover{background:#e9f2ff}
+.ad-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.ad-card{display:grid;grid-template-columns:136px 1fr;background:#f7faff;border:1px solid #d9e5f3;border-radius:9px;overflow:hidden;min-height:164px}
+.ad-card .photo::before{width:auto;height:100%;left:50%;top:0;transform:translateX(-50%)}
+.ad-info{padding:16px;display:flex;flex-direction:column;align-items:flex-start;gap:7px}
+.ad-info h3{font-size:17px;margin:0;line-height:1.4}
+.ad-info p{font-size:13px;color:var(--muted);margin:0 0 3px}
+.ad-action{display:inline-block;border-radius:5px;padding:6px 12px;background:var(--blue);color:#fff;text-decoration:none;font-size:13px;font-weight:600;margin-top:auto}
+.ad-action:hover{background:var(--blue-dark)}
+.ad-unavailable{color:var(--muted);font-size:13px}
+.ad-status{margin:0 0 10px;font-size:13px;color:var(--muted)}
+.ad-status:empty{display:none}
+@media(max-width:720px){.ad-section{padding:16px}.ad-grid{grid-template-columns:1fr}.ad-card{grid-template-columns:110px 1fr}.ad-heading h2{font-size:19px}}
+@media(max-width:360px){.ad-card{grid-template-columns:85px 1fr}.ad-controls{gap:6px}.ad-controls select{min-width:0}}
+
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap masthead">
+    <a class="brand" href="/" aria-label="知新资讯首页">
+      <span class="brand-mark" aria-hidden="true">知</span>
+      <span><span class="brand-name">知新资讯</span><span class="brand-sub" style="display:block">ZHIXIN NEWS</span></span>
+    </a>
+    <span class="today" id="today"></span>
+  </div>
+</header>
+<div class="nav-shell"><div class="wrap nav-inner">
+  <nav id="categories" aria-label="资讯分类">
+    <button type="button" data-category="" aria-pressed="true">全部资讯</button>
+    <button type="button" data-category="数码电子" aria-pressed="false">数码电子</button>
+    <button type="button" data-category="运动服饰" aria-pressed="false">运动服饰</button>
+    <button type="button" data-category="家居生活" aria-pressed="false">家居生活</button>
+  </nav>
+  <div class="search"><input id="search" type="search" placeholder="搜索资讯..." aria-label="搜索资讯"></div>
+</div></div>
+<main class="wrap">
+  <section id="highlights" hidden>
+    <div class="section-heading"><h1>今日精选</h1></div>
+    <div id="featured"></div>
+  </section>
+  <section class="ad-section" id="adSection" aria-labelledby="adTitle">
+    <div class="ad-heading">
+      <h2 id="adTitle">为你推荐 <span class="ad-disclosure">广告</span></h2>
+      <div class="ad-controls">
+        <label for="adUser">测试用户</label>
+        <select id="adUser">
+          <option value="demo-001">用户 001 · 数码电子</option>
+          <option value="demo-002">用户 002 · 运动服饰</option>
+          <option value="demo-003">用户 003 · 家居生活</option>
+        </select>
+        <button class="ad-reload" type="button" id="reloadAds">刷新推荐</button>
+      </div>
+    </div>
+    <p class="ad-status" id="adStatus" role="status">正在获取推荐...</p>
+    <div class="ad-grid" id="adList"></div>
+  </section>
+  <section>
+    <div class="section-heading"><h2 id="listHeading">最新资讯</h2><p id="status" role="status">加载中...</p></div>
+    <div class="grid" id="newsList"></div>
+  </section>
+</main>
+<dialog id="articleDialog" aria-labelledby="articleTitle">
+  <button id="closeArticle" type="button" aria-label="关闭">×</button>
+  <div class="photo" id="dialogPhoto" aria-hidden="true"></div>
+  <div class="dialog-body">
+    <span class="category" id="articleCategory"></span>
+    <h2 id="articleTitle"></h2>
+    <div id="articleDate"></div>
+    <p id="articleContent"></p>
+  </div>
+</dialog>
+<footer>© 2026 知新资讯 · Web应用开发课程演示项目</footer>
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+let articles = [];
+let currentCategory = "";
+let loaded = false;
+let articleRequest = 0;
+const photoCodes = new Set(["NEWS001","NEWS002","NEWS003","NEWS004","NEWS005","NEWS006"]);
+const formatDate = (v) => {
+  if (!v) return "";
+  const d = new Date(v);
+  return Number.isNaN(d.getTime()) ? "" : d.toLocaleDateString("zh-CN");
+};
+$("today").textContent = new Date().toLocaleDateString("zh-CN",{year:"numeric",month:"long",day:"numeric",weekday:"long"});
+function el(tag,text,className){
+  const node = document.createElement(tag);
+  if(text != null) node.textContent = text;
+  if(className) node.className = className;
+  return node;
+}
+function categoryClass(category) {
+  return "category"+(category==="运动服饰"?" sport":category==="家居生活"?" home":"");
+}
+function photo(news){
+  const box=el("div",null,"photo");
+  box.dataset.code=photoCodes.has(news.code)?news.code:"NEWS001";
+  box.setAttribute("aria-hidden","true");
+  return box;
+}
+function category(news){return el("span",news.category,categoryClass(news.category))}
+function readButton(news,small=false){
+  const btn=el("button",small?"阅读全文 →":"阅读全文",small?"link-read":"read");
+  btn.type="button";btn.addEventListener("click",()=>openArticle(news.id));
+  return btn;
+}
+function heroCard(news){
+  const card=el("article",null,"feature"), body=el("div",null,"feature-text");
+  body.append(category(news),el("h2",news.title),el("p",news.summary),readButton(news));
+  card.append(body,photo(news));
+  return card;
+}
+function sideCard(news){
+  const card=el("article",null,"side-card"),body=el("div",null,"side-body");
+  body.append(category(news),el("h3",news.title),readButton(news,true));
+  card.append(photo(news),body);
+  return card;
+}
+function createCard(news){
+  const card=el("article",null,"news-card"),body=el("div",null,"card-body"),bottom=el("div",null,"card-bottom");
+  bottom.append(el("time",formatDate(news.publishedAt),"date"),readButton(news,true));
+  body.append(category(news),el("h3",news.title),el("p",news.summary),bottom);
+  card.append(photo(news),body);
+  return card;
+}
+async function fetchJson(url){
+  const response=await fetch(url,{headers:{Accept:"application/json"}});
+  if(!response.ok) throw new Error("HTTP "+response.status);
+  return response.json();
+}
+function render(){
+  if(!loaded) return;
+  const query=$("search").value.trim().toLowerCase();
+  const items=articles.filter(a=>(!currentCategory||a.category===currentCategory)&&(!query||
+    [a.title,a.summary,a.content,a.category].join(" ").toLowerCase().includes(query)));
+  const featured=$("featured"), list=$("newsList");
+  featured.replaceChildren();list.replaceChildren();$("highlights").hidden=true;
+  const useHighlights=!currentCategory&&!query&&items.length>=3;
+  let remaining=items;
+  if(useHighlights){
+    const side=el("div",null,"side");
+    side.append(sideCard(items[1]),sideCard(items[2]));
+    featured.append(heroCard(items[0]),side);
+    $("highlights").hidden=false;
+    remaining=items.slice(3);
+  }
+  $("listHeading").textContent=query?"搜索结果":currentCategory||"最新资讯";
+  $("status").textContent="共 "+items.length+" 篇资讯";
+  if(!items.length){list.append(el("p","暂无相关资讯，请尝试其他分类或关键词。","empty"));return;}
+  if(!remaining.length){list.append(el("p","暂无更多资讯。","empty"));return;}
+  remaining.forEach(item=>list.append(createCard(item)));
+}
+async function loadNews(){
+  $("status").textContent="加载中...";
+  try {
+    const result=await fetchJson("/api/news");
+    if(!Array.isArray(result)) throw new Error("Invalid response");
+    articles=result;loaded=true;render();
+  } catch(error){
+    $("status").textContent="加载失败";
+    const retry=el("button","重新加载","read");
+    retry.addEventListener("click",loadNews);
+    $("newsList").replaceChildren(el("p","无法加载资讯，请确认新闻服务已启动。","empty"),retry);
+  }
+}
+async function openArticle(id){
+  const request=++articleRequest;
+  const dialog=$("articleDialog");
+  $("articleTitle").textContent="正在加载...";
+  $("articleCategory").textContent="";
+  $("articleDate").textContent="";
+  $("articleContent").textContent="";
+  $("dialogPhoto").hidden=true;
+  if(!dialog.open) dialog.showModal();
+  try {
+    const a=await fetchJson("/api/news/"+encodeURIComponent(id));
+    if(request!==articleRequest||!dialog.open)return;
+    $("articleCategory").className=categoryClass(a.category);
+    $("articleCategory").textContent=a.category;
+    $("articleTitle").textContent=a.title;
+    $("articleDate").textContent=formatDate(a.publishedAt);
+    $("articleContent").textContent=a.content;
+    $("dialogPhoto").dataset.code=photoCodes.has(a.code)?a.code:"NEWS001";
+    $("dialogPhoto").hidden=false;
+  }catch(error){
+    if(request===articleRequest&&dialog.open)$("articleTitle").textContent="文章加载失败，请稍后重试。";
+  }
+}
+$("closeArticle").addEventListener("click",()=>$("articleDialog").close());
+$("articleDialog").addEventListener("close",()=>articleRequest++);
+$("categories").addEventListener("click",event=>{
+  const btn=event.target.closest("button[data-category]");
+  if(!btn)return;
+  currentCategory=btn.dataset.category;
+  $("categories").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b===btn)));
+  render();
+});
+$("search").addEventListener("input",render);
+loadNews();
+</script>
+
+<script>
+(() => {
+    "use strict";
+
+    const adList = document.getElementById("adList");
+    const adStatus = document.getElementById("adStatus");
+    const adUser = document.getElementById("adUser");
+    const reload = document.getElementById("reloadAds");
+
+    // Reuse the local editorial images as illustrative ad covers.
+    const coverCodes = new Map([
+        ["AD001", "NEWS001"],
+        ["AD002", "NEWS002"],
+        ["AD003", "NEWS003"],
+        ["AD004", "NEWS005"]
+    ]);
+
+    let observer = null;
+    let generation = 0;
+
+    function checkedTarget(value) {
+        try {
+            const url = new URL(value);
+            if (url.origin !== "http://localhost:8081" ||
+                url.username || url.password) return null;
+            return url.href;
+        } catch {
+            return null;
+        }
+    }
+
+    async function sendEvent(adId, userId, eventType) {
+        const response = await fetch("/api/news-ads/events", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({adId, userId, eventType}),
+            keepalive: true
+        });
+        if (!response.ok) throw new Error("HTTP " + response.status);
+    }
+
+    function makeAdCard(ad, userId, batch) {
+        const card = el("article", null, "ad-card");
+        const cover = el("div", null, "photo");
+        cover.dataset.code = coverCodes.get(ad.code) || "NEWS001";
+        cover.setAttribute("aria-hidden", "true");
+
+        const body = el("div", null, "ad-info");
+        body.append(
+            el("span", ad.category, categoryClass(ad.category)),
+            el("h3", ad.title),
+            el("p", ad.description)
+        );
+
+        // A single impression per displayed card in this recommendation batch.
+        // The click handler shares this promise rather than double-counting.
+        let impression = null;
+        function recordImpression() {
+            if (!impression) {
+                impression = sendEvent(ad.id, userId, "IMPRESSION")
+                    .catch(error => { impression = null; throw error; });
+            }
+            return impression;
+        }
+
+        function reportEventError() {
+            if (batch === generation) {
+                adStatus.textContent = "广告已加载，但事件记录失败，请刷新后重试。";
+            }
+        }
+
+        const target = checkedTarget(ad.targetUrl);
+        if (target) {
+            const link = el("a", "查看商品 →", "ad-action");
+            link.href = target;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            link.addEventListener("click", () => {
+                // The shop opens in a separate tab while this page records the event.
+                recordImpression()
+                    .then(() => sendEvent(ad.id, userId, "CLICK"))
+                    .catch(reportEventError);
+            });
+            body.append(link);
+        } else {
+            body.append(el("span", "商品链接暂不可用", "ad-unavailable"));
+        }
+
+        card.append(cover, body);
+
+        return {
+            card,
+            onVisible: () => recordImpression().catch(reportEventError)
+        };
+    }
+
+    async function loadAds() {
+        const batch = ++generation;
+        const userId = adUser.value;
+        if (observer) observer.disconnect();
+        observer = null;
+        adList.replaceChildren();
+        adStatus.textContent = "正在获取推荐...";
+        reload.disabled = true;
+
+        try {
+            const response = await fetch(
+                "/api/news-ads/recommend?userId=" + encodeURIComponent(userId),
+                {headers: {"Accept": "application/json"}}
+            );
+            if (!response.ok) throw new Error("HTTP " + response.status);
+            const result = await response.json();
+            if (batch !== generation) return;
+            if (!Array.isArray(result)) throw new Error("Invalid result");
+
+            const ads = result.filter(ad => ad.active === true &&
+                Number.isSafeInteger(ad.id) && ad.id > 0 &&
+                typeof ad.title === "string" && typeof ad.category === "string");
+
+            if (!ads.length) {
+                adStatus.textContent = "暂无推荐广告。";
+                return;
+            }
+            adStatus.textContent = "";
+            const cards = ads.map(ad => makeAdCard(ad, userId, batch));
+            cards.forEach(item => adList.append(item.card));
+
+            if ("IntersectionObserver" in window) {
+                const handlers = new Map(cards.map(item => [item.card, item.onVisible]));
+                const currentObserver = new IntersectionObserver(entries => {
+                    if (batch !== generation) return;
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting && entry.intersectionRatio >= 0.25 &&
+                            handlers.has(entry.target)) {
+                            const onVisible = handlers.get(entry.target);
+                            handlers.delete(entry.target);
+                            currentObserver.unobserve(entry.target);
+                            onVisible();
+                        }
+                    });
+                }, {threshold: 0.25});
+                observer = currentObserver;
+                cards.forEach(item => observer.observe(item.card));
+            }
+        } catch (error) {
+            if (batch === generation) {
+                adStatus.textContent = "广告服务暂不可用，请确认广告平台已启动。";
+            }
+        } finally {
+            if (batch === generation) reload.disabled = false;
+        }
+    }
+
+    adUser.addEventListener("change", loadAds);
+    reload.addEventListener("click", loadAds);
+    loadAds();
+})();
+</script>
+
+</body>
+</html>
