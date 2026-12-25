@@ -76,3 +76,14 @@
     GROUP BY site, ad_id, event_type;
 
 本项目使用演示商品及测试用户，不提供真实交易和支付服务。
+
+## 学生登录系统测试说明
+
+启动 StudentLoginApplication 前，在 IntelliJ IDEA 的运行配置中设置环境变量：
+
+- TEST_STUDENT_ID=20260001
+- TEST_STUDENT_PASSWORD=自行设置测试密码
+
+启动后访问 http://localhost:8085/，使用上述测试账号和密码登录。
+学生登录模块使用 H2 内存数据库。
+
