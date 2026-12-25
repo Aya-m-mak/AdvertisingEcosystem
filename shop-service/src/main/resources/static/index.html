@@ -383,13 +383,21 @@
             <a href="#">首页</a>
             <a href="#catalog">商品展示</a>
             <a href="#catalog">热门推荐</a>
-            <a href="#">联系我们</a>
+            <a href="/merchant.html">商家管理</a>
         </div>
     </div>
 </header>
 
 <main class="container">
 
+    <section style="background:white;margin:18px 0;padding:16px 22px;border-radius:16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+        <label>测试用户 <select id="demoProfile" style="padding:8px;border:1px solid #c8d7ee;border-radius:8px">
+            <option value="demo-001">用户 001</option><option value="demo-002">用户 002</option>
+            <option value="demo-003">用户 003</option><option value="demo-004">用户 004（浏览行为测试）</option>
+        </select></label>
+        <label><input type="checkbox" id="demoConsent"> 同意上报测试商品浏览行为</label>
+        <span style="color:#63748c;font-size:13px">仅限虚拟用户；不收集真实身份。</span>
+    </section>
     <section class="hero">
         <div class="hero-content">
             <h1>发现你的理想好物</h1>
@@ -468,6 +476,19 @@
 </footer>
 
 <script>
+    const profileSelect = document.getElementById('demoProfile');
+    const consentBox = document.getElementById('demoConsent');
+    if ([...profileSelect.options].some(o => o.value === localStorage.getItem('shopDemoUser')))
+        profileSelect.value = localStorage.getItem('shopDemoUser');
+    consentBox.checked = localStorage.getItem('shopDemoConsent') === 'yes';
+    function saveDemoProfile() {
+        localStorage.setItem('shopDemoUser', profileSelect.value);
+        localStorage.setItem('shopDemoConsent', consentBox.checked ? 'yes' : 'no');
+    }
+    profileSelect.addEventListener('change',saveDemoProfile);
+    consentBox.addEventListener('change',saveDemoProfile);
+    saveDemoProfile();
+
 
     let allProducts = [];
     let selectedCategory = '全部商品';

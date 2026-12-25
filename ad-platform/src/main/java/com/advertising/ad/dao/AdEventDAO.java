@@ -22,16 +22,26 @@ public class AdEventDAO {
             String site,
             String eventType
     ) {
+        // 仅媒体站点产生演示费用；使用原子更新避免超出预算。
+        java.math.BigDecimal charge = site.equals("ad-platform")
+                ? java.math.BigDecimal.ZERO
+                : new java.math.BigDecimal(eventType.equals("CLICK") ? "0.50" : "0.05");
+        int reserved = jdbcTemplate.update("""
+                UPDATE ads SET spent = spent + ?
+                WHERE id = ? AND active = TRUE AND review_status = 'APPROVED'
+                  AND spent + ? <= budget
+                """, charge, adId, charge);
+        if (reserved == 0) return 0;
         String sql = """
                 INSERT INTO ad_events
-                    (ad_id, user_id, site, event_type)
-                SELECT id, ?, ?, ?
+                    (ad_id, user_id, site, event_type, charge)
+                SELECT id, ?, ?, ?, ?
                 FROM ads
                 WHERE id = ? AND active = TRUE
                 """;
 
         return jdbcTemplate.update(
-                sql, userId, site, eventType, adId
+                sql, userId, site, eventType, charge, adId
         );
     }
 

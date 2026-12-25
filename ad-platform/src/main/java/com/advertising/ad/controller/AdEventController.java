@@ -38,7 +38,7 @@ public class AdEventController {
             saved = adEventService.recordEvent(
                     request.adId(),
                     request.userId(),
-                    request.site(),
+                    "ad-platform",
                     request.eventType()
             );
         } catch (IllegalArgumentException e) {

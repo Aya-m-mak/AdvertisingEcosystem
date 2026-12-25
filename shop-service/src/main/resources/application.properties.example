@@ -4,3 +4,6 @@ spring.datasource.url=jdbc:postgresql://localhost:5432/shop_db
 spring.datasource.driver-class-name=org.postgresql.Driver
 spring.datasource.username=${DB_USER:postgres}
 spring.datasource.password=${DB_PASSWORD}
+ECOSYSTEM_SHOP_PASSWORD=${DEMO_SHOP_PASSWORD:}
+server.servlet.session.cookie.name=SHOP_SESSION
+ad.platform.base-url=http://localhost:8082

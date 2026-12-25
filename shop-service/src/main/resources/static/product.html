@@ -163,6 +163,16 @@
             <p class="price" id="price"></p>
 
             <p class="stock" id="stock"></p>
+            <div class="notice" style="margin:10px 0">
+                <label>测试用户 <select id="demoProfile">
+                    <option value="demo-001">用户 001</option><option value="demo-002">用户 002</option>
+                    <option value="demo-003">用户 003</option><option value="demo-004">用户 004（浏览行为测试）</option>
+                </select></label>
+                <p><label><input type="checkbox" id="demoConsent"> 同意上报测试浏览行为</label></p>
+                <p id="viewStatus" role="status">未授权，不上报浏览行为。</p>
+                <a id="newsLink" href="http://localhost:8083/" target="_blank" rel="noopener">查看新闻推荐 →</a>
+                &nbsp; <a id="videoLink" href="http://localhost:8084/" target="_blank" rel="noopener">查看视频推荐 →</a>
+            </div>
 
             <div class="notice">
                 本商城为 Web 应用开发课程演示项目，
@@ -179,6 +189,35 @@
 
 <script>
 
+    const profileSelect = document.getElementById('demoProfile');
+    const consentBox = document.getElementById('demoConsent');
+    const status = document.getElementById('viewStatus');
+    let loadedProduct = null;
+    let lastReported = null;
+    const saved = localStorage.getItem('shopDemoUser');
+    if ([...profileSelect.options].some(o => o.value === saved)) profileSelect.value=saved;
+    consentBox.checked=localStorage.getItem('shopDemoConsent')==='yes';
+    async function reportView() {
+        localStorage.setItem('shopDemoUser', profileSelect.value);
+        localStorage.setItem('shopDemoConsent',consentBox.checked?'yes':'no');
+        const userId=profileSelect.value;
+        document.getElementById('newsLink').href='http://localhost:8083/?userId='+encodeURIComponent(userId);
+        document.getElementById('videoLink').href='http://localhost:8084/?userId='+encodeURIComponent(userId);
+        if(!consentBox.checked){ status.textContent='未授权，不上报浏览行为。';lastReported=null;return; }
+        if(!loadedProduct || lastReported===userId)return;
+        lastReported=userId; status.textContent='正在上报浏览行为…';
+        try{
+            const t=await fetch('/api/csrf').then(r=>{if(!r.ok)throw Error(r.status);return r.json()});
+            const r=await fetch('/api/products/'+loadedProduct.id+'/view',{
+                method:'POST',headers:{'Content-Type':'application/json',[t.header]:t.token},
+                body:JSON.stringify({userId})
+            });
+            if(!r.ok)throw Error(r.status);
+            if(profileSelect.value===userId && consentBox.checked)status.textContent='浏览行为已上报；请查看媒体站点的个性化推荐。';
+        }catch(e){lastReported=null;status.textContent='上报失败，请检查广告平台和商家配置后刷新。';}
+    }
+    profileSelect.addEventListener('change',reportView);
+    consentBox.addEventListener('change',reportView);
     async function loadProduct() {
 
         const params = new URLSearchParams(
@@ -252,6 +291,8 @@
             message.hidden = true;
             detail.hidden = false;
             detail.style.display = 'grid';
+            loadedProduct=product;
+            await reportView();
 
         } catch (error) {
 

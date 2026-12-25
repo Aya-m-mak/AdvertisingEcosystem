@@ -131,6 +131,7 @@ footer{font-size:13px;text-align:center;color:#91a9c9;padding:26px 18px;backgrou
           <option value="demo-001">用户 001 · 数码电子</option>
           <option value="demo-002">用户 002 · 运动服饰</option>
           <option value="demo-003">用户 003 · 家居生活</option>
+          <option value="demo-004">用户 004 · 浏览行为测试</option>
         </select>
         <button class="ad-reload" type="button" id="reloadAds">刷新推荐</button>
       </div>
@@ -278,6 +279,8 @@ loadVideos();
     const adStatus = document.getElementById("adStatus");
     const adUser = document.getElementById("adUser");
     const reload = document.getElementById("reloadAds");
+    const initialUser = new URLSearchParams(location.search).get("userId");
+    if ([...adUser.options].some(o => o.value === initialUser)) adUser.value = initialUser;
 
     // Reuse the local editorial images as illustrative ad covers.
     const coverCodes = new Map([
@@ -314,8 +317,20 @@ loadVideos();
     function makeAdCard(ad, userId, batch) {
         const card = el("article", null, "ad-card");
         const cover = el("div", null, "ad-cover");
-        cover.dataset.code = coverCodes.get(ad.code) || "VIDEO001";
+        cover.dataset.code = coverCodes.get(ad.code) || ({"运动服饰":"VIDEO003","家居生活":"VIDEO005"}[ad.category] || "VIDEO001");
         cover.setAttribute("aria-hidden", "true");
+        if (ad.imageUrl) {
+            try {
+                const creative = new URL(ad.imageUrl);
+                if (["http:", "https:"].includes(creative.protocol) && !creative.username && !creative.password) {
+                    const img = document.createElement("img");
+                    img.src = creative.href; img.alt = ad.title; img.onerror = () => img.remove();
+                    img.style.cssText = "width:100%;height:100%;object-fit:cover;position:absolute;inset:0";
+                    cover.style.position = "relative";
+                    cover.append(img);
+                }
+            } catch {}
+        }
 
         const body = el("div", null, "ad-info");
         body.append(

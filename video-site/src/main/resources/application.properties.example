@@ -7,3 +7,4 @@ spring.sql.init.encoding=UTF-8
 ad.platform.base-url=http://localhost:8082
 spring.datasource.username=${DB_USER:postgres}
 spring.datasource.password=${DB_PASSWORD}
+ECOSYSTEM_VIDEO_PASSWORD=${DEMO_VIDEO_PASSWORD:}

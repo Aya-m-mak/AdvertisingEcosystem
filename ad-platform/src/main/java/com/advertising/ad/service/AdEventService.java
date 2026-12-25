@@ -41,12 +41,7 @@ public class AdEventService {
             throw new IllegalArgumentException("Invalid user ID");
         }
 
-        if (site == null || !Set.of(
-                "ad-platform",
-                "shop-service",
-                "news-site",
-                "video-site"
-        ).contains(site)) {
+        if (site == null || !site.matches("[a-z0-9-]{3,50}")) {
             throw new IllegalArgumentException("Invalid site");
         }
 

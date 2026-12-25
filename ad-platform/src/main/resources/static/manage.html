@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>精准广告投放平台 · 工作台</title>
+<style>
+:root{--nav:#15365c;--blue:#245ba7;--line:#d6e2ee;--muted:#5d7289;--bg:#edf4fb;--ink:#162d48}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Microsoft YaHei",system-ui,sans-serif}header{background:linear-gradient(115deg,#102b4b,#2059a5);color:white;padding:24px 5%;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}header h1{font-size:24px;margin:0}header small{color:#d6e8ff}main{max-width:1440px;margin:auto;padding:28px}
+section{background:white;border:1px solid var(--line);border-radius:17px;padding:22px;margin-bottom:22px;box-shadow:0 6px 20px #163c6510}h2{font-size:22px;margin:0 0 16px}h3{margin:18px 0 8px}p{margin:8px 0}button,a.action{background:var(--blue);color:white;border:none;border-radius:8px;padding:10px 15px;font:inherit;font-weight:600;cursor:pointer;text-decoration:none;display:inline-block}button:disabled{opacity:.5;cursor:not-allowed}button.secondary,a.secondary{background:#e5eef9;color:#234c7b}button.danger{background:#8d3742}input,select,textarea{font:inherit;padding:9px 10px;border:1px solid #bacde1;border-radius:7px;color:var(--ink);background:white;width:100%;min-width:0}textarea{min-height:76px;resize:vertical}label{display:grid;gap:5px;color:#455e7b;font-size:14px}.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;align-items:end}.wide{grid-column:1/-1}.table-wrap{overflow:auto;margin-top:12px}table{border-collapse:collapse;min-width:680px;width:100%;text-align:left}th,td{padding:10px 12px;border-bottom:1px solid #e4ebf3;vertical-align:top}th{background:#eaf1fa;color:#244b77;white-space:nowrap}td{overflow-wrap:anywhere}.status{position:sticky;top:0;z-index:2;padding:12px 18px;border-radius:9px;background:#e6f1ff;color:#173c69;margin-bottom:16px}.status.err{background:#fce8e8;color:#93233a}.muted{color:var(--muted);font-size:13px}.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.review-buttons{display:flex;gap:6px;flex-wrap:wrap}.review-buttons button{padding:6px 9px;font-size:13px}.stat{font-weight:700}.pill{padding:3px 8px;border-radius:20px;background:#e0edfa}.hidden,[hidden]{display:none!important}@media(max-width:600px){main{padding:12px}section{padding:15px}}
+</style></head>
+<body><header><div><h1>精准广告投放平台</h1><small id="identity">正在加载工作台...</small></div>
+<div class="toolbar"><a id="legacy" class="action secondary" href="/index.html" hidden>推荐测试与原统计</a><button id="refresh" class="secondary">刷新数据</button><button id="logout" class="secondary">退出登录</button></div></header>
+<main><div id="status" class="status" role="status">正在加载...</div>
+<section id="campaigns" hidden><h2>广告投放管理</h2><p class="muted">演示计费：每次有效展示 ¥0.05，每次有效点击 ¥0.50；超出预算不再投放。升级前的历史记录仅计数，不补收费用。</p>
+<form id="campaignForm" hidden><h3>申请新广告</h3><div class="form-grid">
+<label>商品编号<input name="productId" type="number" min="1" step="1" required></label>
+<label>广告标题<input name="title" maxlength="150" required></label>
+<label>类别<select name="category"><option>数码电子</option><option>运动服饰</option><option>家居生活</option></select></label>
+<label>预算（元）<input name="budget" type="number" min=".55" max="1000000" step=".01" value="100" required></label>
+<label class="wide">素材图片 URL（可选）<input name="imageUrl" type="url" maxlength="500" placeholder="https://..."></label>
+<label class="wide">广告文案<textarea name="description" required maxlength="1000"></textarea></label><div><button>提交审核</button></div></div>
+<p class="muted">商品编号可在 <a href="http://localhost:8081/merchant.html" target="_blank" rel="noopener">商城商家后台</a> 查看。待审核广告不会分发。</p></form>
+<div id="campaignTable" class="table-wrap"></div></section>
+<section id="members" hidden><h2>会员管理</h2>
+<form id="memberForm"><div class="form-grid">
+<label>账号<input name="username" required minlength="3" maxlength="50" pattern="[a-zA-Z0-9_-]{3,50}"></label>
+<label>显示名称<input name="displayName" required maxlength="100"></label>
+<label>角色<select name="role"><option value="MERCHANT">广告投放商</option><option value="MEDIA">广告位提供者</option></select></label>
+<label>站点标识<input name="site" required value="shop-service" pattern="[a-z0-9-]{3,50}"></label>
+<label>初始密码<input name="password" type="password" required minlength="8" maxlength="64" autocomplete="new-password"></label>
+<div><button>新增会员</button></div></div></form><div class="table-wrap" id="memberTable"></div></section>
+<section id="interests" hidden><h2>用户兴趣档案</h2><div class="toolbar"><label>测试用户编号<input id="userFilter" placeholder="demo-004（留空显示全部）"></label><button id="filter" class="secondary">查询</button></div>
+<form id="interestForm"><h3>维护兴趣分值</h3><div class="form-grid"><label>测试用户<input name="userId" required value="demo-004" pattern="demo-[A-Za-z0-9-]{1,59}"></label><label>类别<select name="category"><option>数码电子</option><option>运动服饰</option><option>家居生活</option></select></label><label>兴趣分值<input name="score" type="number" required min="0" max="10000" value="10"></label><div><button>保存分值</button></div></div></form>
+<div id="interestTable" class="table-wrap"></div><h3>商品浏览上报记录</h3><div id="viewTable" class="table-wrap"></div></section>
+<section id="settlement" hidden><h2>媒体广告费用结算</h2><p class="muted">按站点、广告汇总已经记录的有效展示、点击及模拟结算费用，不产生真实扣款。</p><div id="settlementTable" class="table-wrap"></div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const money=v=>'¥ '+Number(v||0).toFixed(2);
+const roleName={ADMIN:'系统管理员',MERCHANT:'广告投放商',MEDIA:'广告位提供者'};
+const reviewName={APPROVED:'审核通过',PENDING:'待审核',REJECTED:'已驳回'};
+let identity,csrf;
+function message(text,error=false){$('status').textContent=text;$('status').classList.toggle('err',error);}
+async function api(url,method='GET',data){
+ const headers={Accept:'application/json'};
+ const options={method,headers};
+ if(method!=='GET'){headers['Content-Type']='application/json';headers[csrf.header]=csrf.token;options.body=JSON.stringify(data);}
+ const r=await fetch(url,options);
+ if(r.redirected){location.href='/login';throw Error('请重新登录');}
+ if(!r.ok)throw Error('请求失败（HTTP '+r.status+'）');
+ return r.status===204 || r.status===201 && !r.headers.get('content-type')?.includes('json')?null:r.json();
+}
+function node(tag,text){const x=document.createElement(tag);x.textContent=text??'';return x;}
+function action(label,fn,klass='secondary'){const b=node('button',label);b.type='button';b.className=klass;b.onclick=()=>perform(fn,b);return b;}
+function table(target,heads,rows){
+ const root=$(target);root.replaceChildren();const t=node('table'),head=node('thead'),tr=node('tr');
+ heads.forEach(h=>tr.append(node('th',h)));head.append(tr);t.append(head);const body=node('tbody');
+ rows.forEach(values=>{const row=node('tr');values.forEach(v=>{const c=node('td');if(v instanceof Node)c.append(v);else c.textContent=v??'—';row.append(c)});body.append(row)});
+ if(!rows.length){const row=node('tr'),cell=node('td','暂无数据');cell.colSpan=heads.length;row.append(cell);body.append(row);}
+ t.append(body);root.append(t);
+}
+async function perform(fn,button){try{if(button)button.disabled=true;await fn();message('操作成功');}catch(e){message(e.message,true);}finally{if(button)button.disabled=false;}}
+async function campaigns(){
+ const rows=await api('/api/manage/campaigns');
+ const admin=identity.role==='ADMIN';
+ table('campaignTable',['编号','广告/商品','广告素材与文案','投放商','审核状态','预算/已用','展示/点击','CTR','审核备注',...(admin?['操作']:[])],rows.map(a=>{
+  const material=node('div');material.append(node('p',a.description));
+  if(a.image_url){try{const url=new URL(a.image_url);if(['http:','https:'].includes(url.protocol)&&!url.username&&!url.password){const link=node('a','查看素材');link.href=url.href;link.target='_blank';link.rel='noopener noreferrer';material.append(link);}}catch{}}
+  else material.append(node('small','使用媒体站点默认类别封面'));
+  const reviewLabel=(reviewName[a.review_status]||a.review_status)+(a.review_status==='APPROVED'&&Number(a.budget)-Number(a.spent)<0.05?'（预算不足）':'');
+  const values=[a.code,a.title+' · #'+(a.product_id??'—'),material,a.owner_username,reviewLabel,
+    money(a.budget)+' / '+money(a.spent),a.impressions+' / '+a.clicks,a.impressions?(100*a.clicks/a.impressions).toFixed(1)+'%':'—',a.review_note];
+  if(admin){const buttons=node('div');buttons.className='review-buttons';
+   for(const [label,status] of [['通过','APPROVED'],['驳回','REJECTED'],['重新待审','PENDING']]){
+    if(a.review_status===status)continue;
+    buttons.append(action(label,async()=>{const note=prompt('审核备注（可留空）',a.review_note||'');if(note===null)return;
+     await api('/api/manage/review/'+a.id,'PUT',{status,note});await campaigns();},status==='REJECTED'?'danger':'secondary'));}
+   values.push(buttons);
+  }return values;
+ }));
+}
+async function members(){
+ const rows=await api('/api/manage/members');
+ table('memberTable',['账号','显示名称','角色','站点','状态','操作'],rows.map(m=>{
+  const buttons=node('div');buttons.className='toolbar';
+  if(m.role!=='ADMIN'){
+   buttons.append(action('改名称',async()=>{let name=prompt('会员显示名称',m.display_name);if(name===null)return;
+    await api('/api/manage/members/'+encodeURIComponent(m.username),'PUT',{displayName:name,enabled:m.enabled});await members()}),
+    action(m.enabled?'停用':'启用',async()=>{if(!confirm('确认变更会员状态？'))return;await api('/api/manage/members/'+encodeURIComponent(m.username),'PUT',{displayName:m.display_name,enabled:!m.enabled});await members()}));
+  }else buttons.textContent='保护账号';
+  return [m.username,m.display_name,roleName[m.role],m.site,m.enabled?'启用':'停用',buttons];
+ }));
+}
+async function interests(){
+ const query='?userId='+encodeURIComponent($('userFilter').value.trim());
+ const [scores,views]=await Promise.all([api('/api/manage/interests'+query),api('/api/manage/interests/views'+query)]);
+ table('interestTable',['测试用户','类别','兴趣分值','更新时间'],scores.map(r=>[r.user_id,r.category,r.score,r.updated_at]));
+ table('viewTable',['测试用户','商品编号','类别','来源站点','浏览时间'],views.map(r=>[r.user_id,r.product_id,r.category,r.site,r.created_at]));
+}
+async function settlement(){
+ const rows=await api('/api/manage/settlement');
+ table('settlementTable',['媒体站点','广告编号','广告名称','展示次数','点击次数','模拟结算'],rows.map(r=>[r.site,r.code,r.title,r.impressions,r.clicks,money(r.revenue)]));
+}
+async function refresh(){
+ const role=identity.role;
+ if(role==='ADMIN'||role==='MERCHANT')await campaigns();
+ if(role==='ADMIN'){await members();await interests();}
+ if(role==='ADMIN'||role==='MEDIA')await settlement();
+}
+function bind(id,fn){$(id).addEventListener('submit',e=>{e.preventDefault();const f=e.currentTarget;const b=f.querySelector('button');perform(()=>fn(Object.fromEntries(new FormData(f)),f),b);});}
+bind('campaignForm',async(d,f)=>{d.productId=Number(d.productId);d.budget=Number(d.budget);await api('/api/manage/campaigns','POST',d);f.reset();await campaigns();});
+bind('memberForm',async(d,f)=>{await api('/api/manage/members','POST',d);f.reset();await members();});
+bind('interestForm',async(d)=>{d.score=Number(d.score);await api('/api/manage/interests','PUT',d);await interests();});
+$('memberForm').elements.role.addEventListener('change',e=>{$('memberForm').elements.site.value=e.target.value==='MERCHANT'?'shop-service':'new-media-site';});
+$('filter').onclick=()=>perform(interests,$('filter'));
+$('refresh').onclick=()=>perform(refresh,$('refresh'));
+$('logout').onclick=()=>{if(!csrf)return;const f=node('form');f.method='POST';f.action='/logout';const i=node('input');i.type='hidden';i.name=csrf.parameter;i.value=csrf.token;f.append(i);document.body.append(f);f.submit();};
+(async()=>{try{
+ identity=await api('/api/manage/me');csrf=await api('/api/manage/csrf');
+ $('identity').textContent=identity.display_name+' · '+roleName[identity.role]+' · '+identity.username;
+ const admin=identity.role==='ADMIN',merchant=identity.role==='MERCHANT';
+ $('legacy').hidden=!admin;$('campaigns').hidden=!(admin||merchant);$('campaignForm').hidden=!merchant;
+ $('members').hidden=!admin;$('interests').hidden=!admin;$('settlement').hidden=merchant;
+ await refresh();message('工作台已加载');
+}catch(e){message(e.message,true);}})();
+</script></body></html>

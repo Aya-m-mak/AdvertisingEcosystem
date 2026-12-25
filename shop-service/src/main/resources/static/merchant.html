@@ -1,0 +1,42 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>优选商城 · 商家管理</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eff5fc;color:#172c48;font:15px/1.5 "Microsoft YaHei",system-ui,sans-serif}header{padding:20px 5%;background:linear-gradient(120deg,#163d80,#286cd0);color:white;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}header h1{margin:0;font-size:24px}main{max-width:1260px;margin:auto;padding:26px}section{background:white;border:1px solid #d5e2f3;border-radius:17px;margin-bottom:20px;padding:22px}h2{margin:0 0 14px;font-size:22px}button,a.action{background:#245eb6;color:white;border:0;border-radius:8px;padding:10px 14px;text-decoration:none;cursor:pointer;font:inherit;display:inline-block}button:disabled{opacity:.5}.secondary{background:#e8f0fc;color:#1e508e}.danger{background:#9a3442}input,select,textarea{width:100%;border:1px solid #bdcfe3;border-radius:8px;padding:9px;font:inherit}label{display:grid;gap:5px;color:#47627d}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;align-items:end}.wide{grid-column:1/-1}textarea{min-height:64px}.table{overflow:auto}table{border-collapse:collapse;min-width:670px;width:100%;text-align:left}th,td{padding:11px;border-bottom:1px solid #e1eaf6}th{background:#e6effb}td button{font-size:13px;margin:2px}.toolbar{display:flex;gap:8px;flex-wrap:wrap}.status{background:#dfeeff;padding:12px;border-radius:8px;margin-bottom:15px;position:sticky;top:0}.err{background:#fce3e5;color:#982238}.muted{color:#64768c;font-size:14px}@media(max-width:600px){main{padding:12px}section{padding:14px}}
+</style></head><body><header><h1>优选商城 · 商家工作台</h1><div class="toolbar"><a class="action secondary" href="/">商城首页</a><a class="action secondary" href="http://localhost:8082/manage.html" target="_blank" rel="noopener">广告平台</a><button id="logout" class="secondary">退出登录</button></div></header>
+<main><div id="status" class="status" role="status">正在加载...</div>
+<section><h2>商品管理</h2><form id="productForm"><input type="hidden" name="id"><div class="grid">
+<label>商品名称<input name="name" maxlength="150" required></label>
+<label>类别<select name="category"><option>数码电子</option><option>运动服饰</option><option>家居生活</option></select></label>
+<label>价格（元）<input name="price" type="number" required min="0" max="99999999.99" step=".01"></label>
+<label>库存<input name="stock" type="number" min="0" step="1" required></label>
+<label class="wide">图片地址<input name="imageUrl" type="url" placeholder="https://..."></label>
+<label class="wide">商品简介<textarea name="description"></textarea></label>
+<div class="toolbar"><button id="saveProduct">新增商品</button><button type="button" id="clear" class="secondary">取消编辑</button></div>
+</div></form><div class="table" id="products"></div><p class="muted">原始 1–4 号演示商品支持修改，不允许删除；新增的测试商品删除前请先停用相关广告。</p></section>
+<section><h2>创建广告并提交审核</h2><form id="adForm"><div class="grid">
+<label>关联商品<select name="productId" required></select></label>
+<label>广告标题<input name="title" required maxlength="150"></label>
+<label>预算（元）<input name="budget" type="number" min=".55" max="1000000" step=".01" value="100" required></label>
+<label class="wide">素材图片 URL<input name="imageUrl" type="url" maxlength="500"></label>
+<label class="wide">广告文案<textarea name="description" required maxlength="1000"></textarea></label>
+<div><button>提交广告平台审核</button></div></div></form><p class="muted">通过 REST API 将广告素材、预算和商品链接发送到广告平台。审核通过后才开始投放。</p></section></main>
+<script>
+const $=id=>document.getElementById(id);let csrf,list=[];
+function message(s,err=false){$('status').textContent=s;$('status').classList.toggle('err',err);}
+async function api(path,method='GET',body){const headers={Accept:'application/json'},o={method,headers};if(method!=='GET'){headers['Content-Type']='application/json';headers[csrf.header]=csrf.token;o.body=JSON.stringify(body??{});}const r=await fetch(path,o);if(r.redirected){location.href='/login';throw Error('请重新登录');}if(!r.ok)throw Error('请求失败（HTTP '+r.status+'）');return r.status===204||!r.headers.get('content-type')?.includes('json')?null:r.json();}
+const node=(tag,text)=>{const e=document.createElement(tag);e.textContent=text??'';return e};
+async function perform(fn,b){try{if(b)b.disabled=true;await fn()}catch(e){message(e.message,true)}finally{if(b)b.disabled=false}}
+function action(label,fn,klass='secondary'){const b=node('button',label);b.type='button';b.className=klass;b.onclick=()=>perform(fn,b);return b}
+function reset(){ $('productForm').reset();$('productForm').elements.id.value='';$('saveProduct').textContent='新增商品'; }
+function edit(p){const f=$('productForm');for(const k of ['id','name','category','description','price','imageUrl','stock'])f.elements[k].value=p[k]??'';$('saveProduct').textContent='保存修改';f.scrollIntoView({behavior:'smooth',block:'center'});}
+function fillAd(){const f=$('adForm'),p=list.find(x=>String(x.id)===f.elements.productId.value);if(!p)return;f.elements.title.value=p.name;f.elements.description.value=p.description||p.name;f.elements.imageUrl.value=p.imageUrl||'';}
+async function load(){list=await api('/api/products');const t=node('table'),head=node('thead'),tr=node('tr');['编号','商品','类别','价格','库存','操作'].forEach(h=>tr.append(node('th',h)));head.append(tr);t.append(head);
+ const tbody=node('tbody');list.forEach(p=>{const r=node('tr');for(const v of [p.id,p.name,p.category,'¥ '+Number(p.price).toFixed(2),p.stock])r.append(node('td',v));const cell=node('td');cell.append(action('编辑',()=>edit(p)));if(p.id>4)cell.append(action('删除',async()=>{if(!confirm('确认删除该测试商品？'))return;await api('/api/merchant/products/'+p.id,'DELETE');await load();message('商品已删除');},'danger'));r.append(cell);tbody.append(r)});t.append(tbody);$('products').replaceChildren(t);
+ const sel=$('adForm').elements.productId,current=sel.value;sel.replaceChildren();for(const p of list){const opt=node('option',p.id+' · '+p.name);opt.value=p.id;sel.append(opt)}if([...sel.options].some(o=>o.value===current))sel.value=current;fillAd();
+}
+$('clear').onclick=reset;$('adForm').elements.productId.onchange=fillAd;
+$('productForm').onsubmit=e=>{e.preventDefault();const f=e.currentTarget;perform(async()=>{const d=Object.fromEntries(new FormData(f)),id=d.id;delete d.id;d.stock=Number(d.stock);d.price=Number(d.price);await api('/api/merchant/products'+(id?'/'+id:''),id?'PUT':'POST',d);reset();await load();message('商品已保存');},$('saveProduct'));};
+$('adForm').onsubmit=e=>{e.preventDefault();const f=e.currentTarget;perform(async()=>{const d=Object.fromEntries(new FormData(f));d.productId=Number(d.productId);d.budget=Number(d.budget);const result=await api('/api/merchant/ads','POST',d);message('申请已提交，广告编号（ID） '+(result?.id??'')+'，等待平台管理员审核');},f.querySelector('button'));};
+$('logout').onclick=()=>{if(!csrf)return;const f=node('form');f.method='POST';f.action='/logout';const i=node('input');i.type='hidden';i.name=csrf.parameter;i.value=csrf.token;f.append(i);document.body.append(f);f.submit()};
+(async()=>{try{csrf=await api('/api/csrf');await load();message('商家工作台已加载');}catch(e){message(e.message,true)}})();
+</script></body></html>

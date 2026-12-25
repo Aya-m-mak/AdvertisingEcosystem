@@ -34,7 +34,7 @@ public class AdDAO {
     public List<Ad> findAllActive() {
         String sql = """
                 SELECT * FROM ads
-                WHERE active = TRUE
+                WHERE active = TRUE AND review_status = 'APPROVED' AND spent + 0.05 <= budget
                 ORDER BY id
                 """;
 
@@ -46,16 +46,23 @@ public class AdDAO {
         String sql = """
                 SELECT a.*
                 FROM ads a
+                LEFT JOIN LATERAL (
+                    SELECT product_id, category FROM product_views
+                    WHERE user_id = ? ORDER BY id DESC LIMIT 1
+                ) recent ON TRUE
                 LEFT JOIN user_interests u
                     ON a.category = u.category
                     AND u.user_id = ?
-                WHERE a.active = TRUE
-                ORDER BY COALESCE(u.score, 0) DESC, a.id
+                WHERE a.active = TRUE AND a.review_status = 'APPROVED'
+                    AND a.spent + 0.05 <= a.budget
+                ORDER BY COALESCE(a.product_id = recent.product_id, FALSE) DESC,
+                    COALESCE(a.category = recent.category, FALSE) DESC,
+                    COALESCE(u.score, 0) DESC, a.id
                 LIMIT ?
                 """;
 
         return jdbcTemplate.query(
-                sql, rowMapper, userId, limit
+                sql, rowMapper, userId, userId, limit
         );
     }
 }

@@ -16,15 +16,19 @@ import java.time.Duration;
 public class VideoAdService {
 
     private final String baseUrl;
+    private final String authorization;
 
     private final HttpClient client = HttpClient.newBuilder()
             .connectTimeout(Duration.ofSeconds(3))
             .build();
 
     public VideoAdService(
-            @Value("${ad.platform.base-url}") String baseUrl
+            @Value("${ad.platform.base-url}") String baseUrl,
+            @Value("${ECOSYSTEM_VIDEO_PASSWORD:}") String password
     ) {
         this.baseUrl = baseUrl;
+        this.authorization = "Basic " + java.util.Base64.getEncoder().encodeToString(
+                ("video-demo:" + password).getBytes(java.nio.charset.StandardCharsets.UTF_8));
     }
 
     // 获取个性化推荐广告
@@ -38,12 +42,13 @@ public class VideoAdService {
         }
 
         String url = baseUrl
-                + "/api/ads/recommend?userId="
+                + "/api/integration/recommend?userId="
                 + userId + "&limit=2";
 
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create(url))
                 .timeout(Duration.ofSeconds(5))
+                .header("Authorization", authorization)
                 .GET()
                 .build();
 
@@ -95,14 +100,14 @@ public class VideoAdService {
             {
               "adId": %d,
               "userId": "%s",
-              "site": "video-site",
               "eventType": "%s"
             }
             """.formatted(adId, userId, eventType);
 
         HttpRequest request = HttpRequest.newBuilder()
-                .uri(URI.create(baseUrl + "/api/ads/events"))
+                .uri(URI.create(baseUrl + "/api/integration/events"))
                 .timeout(Duration.ofSeconds(5))
+                .header("Authorization", authorization)
                 .header("Content-Type", "application/json")
                 .POST(HttpRequest.BodyPublishers.ofString(json))
                 .build();

@@ -50,3 +50,8 @@ SET target_url = CASE code
     WHEN 'AD004' THEN 'http://localhost:8081/product.html?id=4'
 END
 WHERE code IN ('AD001', 'AD002', 'AD003', 'AD004');
+
+-- 为原始演示广告补充商品编号，不重置预算、审核或历史统计
+UPDATE ads SET product_id = CASE code
+    WHEN 'AD001' THEN 1 WHEN 'AD002' THEN 2 WHEN 'AD003' THEN 3 WHEN 'AD004' THEN 4
+END WHERE code IN ('AD001','AD002','AD003','AD004') AND product_id IS NULL;

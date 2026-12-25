@@ -169,6 +169,7 @@ dialog::backdrop{background:#081d3ab0}
           <option value="demo-001">用户 001 · 数码电子</option>
           <option value="demo-002">用户 002 · 运动服饰</option>
           <option value="demo-003">用户 003 · 家居生活</option>
+          <option value="demo-004">用户 004 · 浏览行为测试</option>
         </select>
         <button class="ad-reload" type="button" id="reloadAds">刷新推荐</button>
       </div>
@@ -330,6 +331,8 @@ loadNews();
     const adStatus = document.getElementById("adStatus");
     const adUser = document.getElementById("adUser");
     const reload = document.getElementById("reloadAds");
+    const initialUser = new URLSearchParams(location.search).get("userId");
+    if ([...adUser.options].some(o => o.value === initialUser)) adUser.value = initialUser;
 
     // Reuse the local editorial images as illustrative ad covers.
     const coverCodes = new Map([
@@ -366,8 +369,20 @@ loadNews();
     function makeAdCard(ad, userId, batch) {
         const card = el("article", null, "ad-card");
         const cover = el("div", null, "photo");
-        cover.dataset.code = coverCodes.get(ad.code) || "NEWS001";
+        cover.dataset.code = coverCodes.get(ad.code) || ({"运动服饰":"NEWS003","家居生活":"NEWS005"}[ad.category] || "NEWS001");
         cover.setAttribute("aria-hidden", "true");
+        if (ad.imageUrl) {
+            try {
+                const creative = new URL(ad.imageUrl);
+                if (["http:", "https:"].includes(creative.protocol) && !creative.username && !creative.password) {
+                    const img = document.createElement("img");
+                    img.src = creative.href; img.alt = ad.title; img.onerror = () => img.remove();
+                    img.style.cssText = "width:100%;height:100%;object-fit:cover;position:absolute;inset:0";
+                    cover.style.position = "relative";
+                    cover.append(img);
+                }
+            } catch {}
+        }
 
         const body = el("div", null, "ad-info");
         body.append(

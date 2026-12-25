@@ -231,7 +231,7 @@
 
 <body>
 
-<header>精准广告投放平台</header>
+<header>精准广告投放平台 <a href="/manage.html" style="color:white;font-size:16px;margin-left:20px">返回角色工作台 →</a></header>
 
 <main>
 
@@ -247,6 +247,7 @@
                 <option value="demo-001">用户 001 — 数码电子</option>
                 <option value="demo-002">用户 002 — 运动服饰</option>
                 <option value="demo-003">用户 003 — 家居生活</option>
+                <option value="demo-004">用户 004 — 浏览行为测试</option>
             </select>
 
             <button id="recommendButton">获取推荐广告</button>
@@ -362,10 +363,12 @@
 
     // 保存广告事件
     async function recordEvent(adId, userId, eventType) {
+        const csrf = await fetchJson("/api/manage/csrf");
         const response = await fetch("/api/ads/events", {
             method: "POST",
             headers: {
-                "Content-Type": "application/json"
+                "Content-Type": "application/json",
+                [csrf.header]: csrf.token
             },
             keepalive: true,
             body: JSON.stringify({
