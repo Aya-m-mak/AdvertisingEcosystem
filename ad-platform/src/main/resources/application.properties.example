@@ -1,0 +1,7 @@
+spring.application.name=ad-platform
+server.port=8082
+spring.datasource.url=jdbc:postgresql://localhost:5432/ad_db
+spring.datasource.driver-class-name=org.postgresql.Driver
+spring.sql.init.mode=always
+spring.datasource.username=${DB_USER:postgres}
+spring.datasource.password=${DB_PASSWORD}
