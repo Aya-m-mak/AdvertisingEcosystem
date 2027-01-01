@@ -1,0 +1,37 @@
+{
+  default_sni 47.86.24.135
+}
+
+(ip_tls) {
+  tls {
+    issuer acme {
+      dir https://acme-v02.api.letsencrypt.org/directory
+      profile shortlived
+      disable_tlsalpn_challenge
+    }
+  }
+}
+https://47.86.24.135 {
+  import ip_tls
+  redir https://47.86.24.135:8081{uri} 308
+}
+https://47.86.24.135:8081 {
+  import ip_tls
+  reverse_proxy gateway:8081
+}
+https://47.86.24.135:8082 {
+  import ip_tls
+  reverse_proxy gateway:8082
+}
+https://47.86.24.135:8083 {
+  import ip_tls
+  reverse_proxy gateway:8083
+}
+https://47.86.24.135:8084 {
+  import ip_tls
+  reverse_proxy gateway:8084
+}
+https://47.86.24.135:8085 {
+  import ip_tls
+  reverse_proxy gateway:8085
+}

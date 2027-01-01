@@ -1,0 +1,35 @@
+services:
+  shop-service:
+    environment:
+      SERVER_FORWARD_HEADERS_STRATEGY: framework
+  ad-platform:
+    environment:
+      SERVER_FORWARD_HEADERS_STRATEGY: framework
+      SHOP_BASE_URL: "https://${PUBLIC_HOST:-localhost}:8081"
+  news-site:
+    environment:
+      SERVER_FORWARD_HEADERS_STRATEGY: framework
+  video-site:
+    environment:
+      SERVER_FORWARD_HEADERS_STRATEGY: framework
+  student-login:
+    environment:
+      SERVER_FORWARD_HEADERS_STRATEGY: framework
+  gateway:
+    ports: !reset []
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      - gateway
+    ports:
+      - "80:80"
+      - "443:443"
+      - "8081-8085:8081-8085"
+    volumes:
+      - "./Caddyfile:/etc/caddy/Caddyfile:ro"
+      - "caddy-data:/data"
+      - "caddy-config:/config"
+volumes:
+  caddy-data:
+  caddy-config:
