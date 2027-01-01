@@ -1,0 +1,147 @@
+name: advertising-ecosystem
+x-app: &app
+  restart: unless-stopped
+  depends_on:
+    postgres:
+      condition: service_healthy
+  mem_limit: 512m
+  environment: &common
+    JAVA_TOOL_OPTIONS: "-Xms64m -Xmx256m -XX:MaxMetaspaceSize=144m"
+    SPRING_SQL_INIT_ENCODING: UTF-8
+services:
+  postgres:
+    image: postgres:17
+    restart: unless-stopped
+    mem_limit: 512m
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: postgres
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?Generate .env first}"
+      SHOP_DB_PASSWORD: "${SHOP_DB_PASSWORD:?Generate .env first}"
+      AD_DB_PASSWORD: "${AD_DB_PASSWORD:?Generate .env first}"
+      NEWS_DB_PASSWORD: "${NEWS_DB_PASSWORD:?Generate .env first}"
+      VIDEO_DB_PASSWORD: "${VIDEO_DB_PASSWORD:?Generate .env first}"
+      STUDENT_DB_PASSWORD: "${STUDENT_DB_PASSWORD:?Generate .env first}"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./docker/init-db.sh:/docker-entrypoint-initdb.d/10-init-db.sh:ro
+      - ./docs/shop_schema.sql:/seed/shop_schema.sql:ro
+      - ./docs/shop_products.sql:/seed/shop_products.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+  shop-service:
+    <<: *app
+    image: advertising/shop-service:exam
+    build:
+      context: .
+      args:
+        MODULE: shop-service
+        JAVA_VERSION: "21"
+    environment:
+      <<: *common
+      SPRING_DATASOURCE_URL: "jdbc:postgresql://postgres:5432/shop_db"
+      SPRING_DATASOURCE_DRIVER_CLASS_NAME: "org.postgresql.Driver"
+      SPRING_DATASOURCE_USERNAME: "shop_app"
+      SPRING_DATASOURCE_PASSWORD: "${SHOP_DB_PASSWORD:?Generate .env first}"
+      DB_USER: "shop_app"
+      DB_PASSWORD: "${SHOP_DB_PASSWORD:?Generate .env first}"
+      AD_PLATFORM_BASE_URL: "http://ad-platform:8082"
+      DEMO_SHOP_PASSWORD: "${DEMO_SHOP_PASSWORD:?Generate .env first}"
+  ad-platform:
+    <<: *app
+    image: advertising/ad-platform:exam
+    build:
+      context: .
+      args:
+        MODULE: ad-platform
+        JAVA_VERSION: "25"
+    environment:
+      <<: *common
+      SPRING_DATASOURCE_URL: "jdbc:postgresql://postgres:5432/ad_db"
+      SPRING_DATASOURCE_DRIVER_CLASS_NAME: "org.postgresql.Driver"
+      SPRING_DATASOURCE_USERNAME: "ad_app"
+      SPRING_DATASOURCE_PASSWORD: "${AD_DB_PASSWORD:?Generate .env first}"
+      DB_USER: "ad_app"
+      DB_PASSWORD: "${AD_DB_PASSWORD:?Generate .env first}"
+      SHOP_BASE_URL: "http://${PUBLIC_HOST:-localhost}:8081"
+      DEMO_ADMIN_PASSWORD: "${DEMO_ADMIN_PASSWORD:?Generate .env first}"
+      DEMO_SHOP_PASSWORD: "${DEMO_SHOP_PASSWORD:?Generate .env first}"
+      DEMO_NEWS_PASSWORD: "${DEMO_NEWS_PASSWORD:?Generate .env first}"
+      DEMO_VIDEO_PASSWORD: "${DEMO_VIDEO_PASSWORD:?Generate .env first}"
+  news-site:
+    <<: *app
+    image: advertising/news-site:exam
+    build:
+      context: .
+      args:
+        MODULE: news-site
+        JAVA_VERSION: "25"
+    environment:
+      <<: *common
+      SPRING_DATASOURCE_URL: "jdbc:postgresql://postgres:5432/news_db"
+      SPRING_DATASOURCE_DRIVER_CLASS_NAME: "org.postgresql.Driver"
+      SPRING_DATASOURCE_USERNAME: "news_app"
+      SPRING_DATASOURCE_PASSWORD: "${NEWS_DB_PASSWORD:?Generate .env first}"
+      DB_USER: "news_app"
+      DB_PASSWORD: "${NEWS_DB_PASSWORD:?Generate .env first}"
+      AD_PLATFORM_BASE_URL: "http://ad-platform:8082"
+      DEMO_NEWS_PASSWORD: "${DEMO_NEWS_PASSWORD:?Generate .env first}"
+  video-site:
+    <<: *app
+    image: advertising/video-site:exam
+    build:
+      context: .
+      args:
+        MODULE: video-site
+        JAVA_VERSION: "25"
+    environment:
+      <<: *common
+      SPRING_DATASOURCE_URL: "jdbc:postgresql://postgres:5432/video_db"
+      SPRING_DATASOURCE_DRIVER_CLASS_NAME: "org.postgresql.Driver"
+      SPRING_DATASOURCE_USERNAME: "video_app"
+      SPRING_DATASOURCE_PASSWORD: "${VIDEO_DB_PASSWORD:?Generate .env first}"
+      DB_USER: "video_app"
+      DB_PASSWORD: "${VIDEO_DB_PASSWORD:?Generate .env first}"
+      AD_PLATFORM_BASE_URL: "http://ad-platform:8082"
+      DEMO_VIDEO_PASSWORD: "${DEMO_VIDEO_PASSWORD:?Generate .env first}"
+  student-login:
+    <<: *app
+    image: advertising/student-login:exam
+    build:
+      context: .
+      args:
+        MODULE: student-login
+        JAVA_VERSION: "25"
+    environment:
+      <<: *common
+      SPRING_DATASOURCE_URL: "jdbc:postgresql://postgres:5432/student_db"
+      SPRING_DATASOURCE_DRIVER_CLASS_NAME: "org.postgresql.Driver"
+      SPRING_DATASOURCE_USERNAME: "student_app"
+      SPRING_DATASOURCE_PASSWORD: "${STUDENT_DB_PASSWORD:?Generate .env first}"
+      DB_USER: "student_app"
+      DB_PASSWORD: "${STUDENT_DB_PASSWORD:?Generate .env first}"
+      TEST_STUDENT_ID: "${TEST_STUDENT_ID:-demo-student}"
+      TEST_STUDENT_PASSWORD: "${TEST_STUDENT_PASSWORD:?Generate .env first}"
+  gateway:
+    image: nginx:stable-alpine
+    restart: unless-stopped
+    mem_limit: 128m
+    depends_on:
+      - shop-service
+      - ad-platform
+      - news-site
+      - video-site
+      - student-login
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:8081:8081"
+      - "${BIND_ADDRESS:-127.0.0.1}:8082:8082"
+      - "${BIND_ADDRESS:-127.0.0.1}:8083:8083"
+      - "${BIND_ADDRESS:-127.0.0.1}:8084:8084"
+      - "${BIND_ADDRESS:-127.0.0.1}:8085:8085"
+    volumes:
+      - ./docker/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+volumes:
+  postgres-data:

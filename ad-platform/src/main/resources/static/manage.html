@@ -17,7 +17,7 @@ section{background:white;border:1px solid var(--line);border-radius:17px;padding
 <label>预算（元）<input name="budget" type="number" min=".55" max="1000000" step=".01" value="100" required></label>
 <label class="wide">素材图片 URL（可选）<input name="imageUrl" type="url" maxlength="500" placeholder="https://..."></label>
 <label class="wide">广告文案<textarea name="description" required maxlength="1000"></textarea></label><div><button>提交审核</button></div></div>
-<p class="muted">商品编号可在 <a href="http://localhost:8081/merchant.html" target="_blank" rel="noopener">商城商家后台</a> 查看。待审核广告不会分发。</p></form>
+<p class="muted">商品编号可在 <a href="/merchant.html" data-ecosystem-port="8081" target="_blank" rel="noopener">商城商家后台</a> 查看。待审核广告不会分发。</p></form>
 <div id="campaignTable" class="table-wrap"></div></section>
 <section id="members" hidden><h2>会员管理</h2>
 <form id="memberForm"><div class="form-grid">
@@ -121,4 +121,10 @@ $('logout').onclick=()=>{if(!csrf)return;const f=node('form');f.method='POST';f.
  $('members').hidden=!admin;$('interests').hidden=!admin;$('settlement').hidden=merchant;
  await refresh();message('工作台已加载');
 }catch(e){message(e.message,true);}})();
+</script><script>
+document.querySelectorAll("[data-ecosystem-port]").forEach(link => {
+    const url = new URL(link.href);
+    url.port = link.dataset.ecosystemPort;
+    link.href = url.href;
+});
 </script></body></html>

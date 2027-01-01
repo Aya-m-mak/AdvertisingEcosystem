@@ -3,6 +3,7 @@ package com.advertising.ad.dao;
 
 import com.advertising.ad.model.Ad;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Repository;
 
@@ -13,8 +14,18 @@ public class AdDAO {
 
     private final JdbcTemplate jdbcTemplate;
 
-    public AdDAO(JdbcTemplate jdbcTemplate) {
+    private final String shopUrl;
+
+    public AdDAO(JdbcTemplate jdbcTemplate, @Value("${shop.base-url:http://localhost:8081}") String shopUrl) {
         this.jdbcTemplate = jdbcTemplate;
+        this.shopUrl = shopUrl;
+    }
+
+    // Preserve seeded local URLs while serving the configured deployment origin.
+    private String targetUrl(String url) {
+        String localShop = "http://localhost:8081";
+        return url != null && url.startsWith(localShop + "/")
+                ? shopUrl + url.substring(localShop.length()) : url;
     }
 
     // 广告数据映射
@@ -26,7 +37,7 @@ public class AdDAO {
                     rs.getString("description"),
                     rs.getString("category"),
                     rs.getString("image_url"),
-                    rs.getString("target_url"),
+                    targetUrl(rs.getString("target_url")),
                     rs.getBoolean("active")
             );
 

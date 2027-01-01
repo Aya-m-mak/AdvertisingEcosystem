@@ -170,8 +170,8 @@
                 </select></label>
                 <p><label><input type="checkbox" id="demoConsent"> 同意上报测试浏览行为</label></p>
                 <p id="viewStatus" role="status">未授权，不上报浏览行为。</p>
-                <a id="newsLink" href="http://localhost:8083/" target="_blank" rel="noopener">查看新闻推荐 →</a>
-                &nbsp; <a id="videoLink" href="http://localhost:8084/" target="_blank" rel="noopener">查看视频推荐 →</a>
+                <a id="newsLink" href="/" data-ecosystem-port="8083" target="_blank" rel="noopener">查看新闻推荐 →</a>
+                &nbsp; <a id="videoLink" href="/" data-ecosystem-port="8084" target="_blank" rel="noopener">查看视频推荐 →</a>
             </div>
 
             <div class="notice">
@@ -201,8 +201,8 @@
         localStorage.setItem('shopDemoUser', profileSelect.value);
         localStorage.setItem('shopDemoConsent',consentBox.checked?'yes':'no');
         const userId=profileSelect.value;
-        document.getElementById('newsLink').href='http://localhost:8083/?userId='+encodeURIComponent(userId);
-        document.getElementById('videoLink').href='http://localhost:8084/?userId='+encodeURIComponent(userId);
+        document.getElementById('newsLink').href=(location.protocol + "//" + location.hostname + ":8083/?userId=")+encodeURIComponent(userId);
+        document.getElementById('videoLink').href=(location.protocol + "//" + location.hostname + ":8084/?userId=")+encodeURIComponent(userId);
         if(!consentBox.checked){ status.textContent='未授权，不上报浏览行为。';lastReported=null;return; }
         if(!loadedProduct || lastReported===userId)return;
         lastReported=userId; status.textContent='正在上报浏览行为…';
@@ -306,5 +306,12 @@
 
 </script>
 
+<script>
+document.querySelectorAll("[data-ecosystem-port]").forEach(link => {
+    const url = new URL(link.href);
+    url.port = link.dataset.ecosystemPort;
+    link.href = url.href;
+});
+</script>
 </body>
 </html>

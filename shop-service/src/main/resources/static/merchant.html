@@ -2,7 +2,7 @@
 <title>优选商城 · 商家管理</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#eff5fc;color:#172c48;font:15px/1.5 "Microsoft YaHei",system-ui,sans-serif}header{padding:20px 5%;background:linear-gradient(120deg,#163d80,#286cd0);color:white;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}header h1{margin:0;font-size:24px}main{max-width:1260px;margin:auto;padding:26px}section{background:white;border:1px solid #d5e2f3;border-radius:17px;margin-bottom:20px;padding:22px}h2{margin:0 0 14px;font-size:22px}button,a.action{background:#245eb6;color:white;border:0;border-radius:8px;padding:10px 14px;text-decoration:none;cursor:pointer;font:inherit;display:inline-block}button:disabled{opacity:.5}.secondary{background:#e8f0fc;color:#1e508e}.danger{background:#9a3442}input,select,textarea{width:100%;border:1px solid #bdcfe3;border-radius:8px;padding:9px;font:inherit}label{display:grid;gap:5px;color:#47627d}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;align-items:end}.wide{grid-column:1/-1}textarea{min-height:64px}.table{overflow:auto}table{border-collapse:collapse;min-width:670px;width:100%;text-align:left}th,td{padding:11px;border-bottom:1px solid #e1eaf6}th{background:#e6effb}td button{font-size:13px;margin:2px}.toolbar{display:flex;gap:8px;flex-wrap:wrap}.status{background:#dfeeff;padding:12px;border-radius:8px;margin-bottom:15px;position:sticky;top:0}.err{background:#fce3e5;color:#982238}.muted{color:#64768c;font-size:14px}@media(max-width:600px){main{padding:12px}section{padding:14px}}
-</style></head><body><header><h1>优选商城 · 商家工作台</h1><div class="toolbar"><a class="action secondary" href="/">商城首页</a><a class="action secondary" href="http://localhost:8082/manage.html" target="_blank" rel="noopener">广告平台</a><button id="logout" class="secondary">退出登录</button></div></header>
+</style></head><body><header><h1>优选商城 · 商家工作台</h1><div class="toolbar"><a class="action secondary" href="/">商城首页</a><a class="action secondary" href="/manage.html" data-ecosystem-port="8082" target="_blank" rel="noopener">广告平台</a><button id="logout" class="secondary">退出登录</button></div></header>
 <main><div id="status" class="status" role="status">正在加载...</div>
 <section><h2>商品管理</h2><form id="productForm"><input type="hidden" name="id"><div class="grid">
 <label>商品名称<input name="name" maxlength="150" required></label>
@@ -39,4 +39,10 @@ $('productForm').onsubmit=e=>{e.preventDefault();const f=e.currentTarget;perform
 $('adForm').onsubmit=e=>{e.preventDefault();const f=e.currentTarget;perform(async()=>{const d=Object.fromEntries(new FormData(f));d.productId=Number(d.productId);d.budget=Number(d.budget);const result=await api('/api/merchant/ads','POST',d);message('申请已提交，广告编号（ID） '+(result?.id??'')+'，等待平台管理员审核');},f.querySelector('button'));};
 $('logout').onclick=()=>{if(!csrf)return;const f=node('form');f.method='POST';f.action='/logout';const i=node('input');i.type='hidden';i.name=csrf.parameter;i.value=csrf.token;f.append(i);document.body.append(f);f.submit()};
 (async()=>{try{csrf=await api('/api/csrf');await load();message('商家工作台已加载');}catch(e){message(e.message,true)}})();
+</script><script>
+document.querySelectorAll("[data-ecosystem-port]").forEach(link => {
+    const url = new URL(link.href);
+    url.port = link.dataset.ecosystemPort;
+    link.href = url.href;
+});
 </script></body></html>

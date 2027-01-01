@@ -130,3 +130,9 @@
     GRANT USAGE, SELECT ON SEQUENCE public.shop_users_id_seq, public.products_id_seq TO shop_app;
 
 如使用其他数据库账号，请替换为实际账号。
+
+## Docker 容器化部署（课程演示）
+
+使用根目录 `compose.yaml` 运行商城、广告平台、新闻、视频及学生登录五个独立应用容器。
+数据库 PostgreSQL 单独部署，包含五个业务数据库和独立账号；Nginx 统一转发各站点端口。
+启动、环境配置、安全限制以及检查步骤见 [Docker 部署说明](docs/docker-deployment.md)。

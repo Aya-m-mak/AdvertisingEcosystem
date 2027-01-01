@@ -348,7 +348,7 @@ loadNews();
     function checkedTarget(value) {
         try {
             const url = new URL(value);
-            if (url.origin !== "http://localhost:8081" ||
+            if (url.origin !== new URL(location.protocol + "//" + location.hostname + ":8081").origin ||
                 url.username || url.password) return null;
             return url.href;
         } catch {

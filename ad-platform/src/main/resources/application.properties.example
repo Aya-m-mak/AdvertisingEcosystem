@@ -11,3 +11,5 @@ ECOSYSTEM_NEWS_PASSWORD=${DEMO_NEWS_PASSWORD:}
 ECOSYSTEM_VIDEO_PASSWORD=${DEMO_VIDEO_PASSWORD:}
 server.servlet.session.cookie.name=AD_PLATFORM_SESSION
 spring.sql.init.encoding=UTF-8
+
+shop.base-url=${SHOP_BASE_URL:http://localhost:8081}

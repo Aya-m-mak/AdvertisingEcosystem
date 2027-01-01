@@ -477,7 +477,7 @@
                 try {
                     const target = new URL(ad.targetUrl);
 
-                    if (target.origin === "http://localhost:8081") {
+                    if (target.origin === new URL(location.protocol + "//" + location.hostname + ":8081").origin) {
                         const link = element("a", "查看商品", "link");
                         link.href = target.href;
                         link.target = "_blank";

@@ -6,4 +6,4 @@ spring.datasource.username=${DB_USER:postgres}
 spring.datasource.password=${DB_PASSWORD}
 ECOSYSTEM_SHOP_PASSWORD=${DEMO_SHOP_PASSWORD:}
 server.servlet.session.cookie.name=SHOP_SESSION
-ad.platform.base-url=http://localhost:8082
+ad.platform.base-url=${AD_PLATFORM_BASE_URL:http://localhost:8082}
